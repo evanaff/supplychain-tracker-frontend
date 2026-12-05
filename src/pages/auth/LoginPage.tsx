@@ -16,7 +16,7 @@ import { resetSessionRedirect } from '@/lib/fetch';
 type LoginStep = 'connect' | 'sign' | 'verifying';
 
 export default function LoginPage() {
-    useDocumentTitle(`Log In - ${config.app.name}`);
+    useDocumentTitle(`Login - ${config.app.name}`);
 
     const navigate = useNavigate();
     const { setAuth, isAuthenticated, role } = useAuth();
@@ -125,7 +125,7 @@ export default function LoginPage() {
     };
 
     const stepLabel: Record<LoginStep, string> = {
-        connect: 'Log In',
+        connect: 'Login',
         sign: 'Sign the message…',
         verifying: 'Verifying signature…',
     };
@@ -157,7 +157,7 @@ export default function LoginPage() {
                 <Card className="border-border/50 shadow-xl">
                     <CardHeader className="items-center space-y-2 pb-3 text-center">
                         <CardTitle className="text-2xl font-bold tracking-tight">
-                            Log In
+                            Login
                         </CardTitle>
 
                         <CardDescription className="max-w-sm leading-relaxed">
@@ -214,7 +214,7 @@ export default function LoginPage() {
                             </span>
                         </div>
 
-                        {/* Log in button */}
+                        {/* Login button */}
                         <Button
                             id="sign-in-button"
                             className="h-11 w-full gap-2 font-semibold"
