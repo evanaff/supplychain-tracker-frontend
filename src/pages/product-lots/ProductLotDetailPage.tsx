@@ -160,6 +160,9 @@ export default function ProductLotDetailPage() {
     const activePendingEventId = pendingEvents.length === 1
         ? pendingEvents[0].id
         : selectedPendingEventId;
+    const activePendingEvent = pendingEvents.find(
+        (event) => event.id === activePendingEventId
+    );
     
     const handleDownloadQR = () => {
         const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
@@ -408,16 +411,18 @@ export default function ProductLotDetailPage() {
                                                 </SelectContent>
                                                 </Select>
 
-                                                <BlockchainSubmitButton
-                                                    productEventId={activePendingEventId}
-                                                    productLotId={history?.productLot.id}
-                                                    disabled={!activePendingEventId || !history?.productLot.id}
-                                                    onSuccess={() =>
-                                                        setRetryCount(
-                                                            (value) => value + 1,
-                                                        )
-                                                    }
-                                                />
+                                                {activePendingEvent && history?.productLot.id && (
+                                                    <BlockchainSubmitButton
+                                                        event={activePendingEvent}
+                                                        productLotId={history?.productLot.id}
+                                                        disabled={!activePendingEventId || !history?.productLot.id}
+                                                        onSuccess={() =>
+                                                            setRetryCount(
+                                                                (value) => value + 1,
+                                                            )
+                                                        }
+                                                    />
+                                                )}
                                             </div>
                                             </div>
                                         </>
