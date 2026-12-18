@@ -1,4 +1,29 @@
-import { BrowserProvider, type JsonRpcSigner } from 'ethers';
+import type { ProductEvent } from '@/types';
+import { BrowserProvider, ethers, type JsonRpcSigner } from 'ethers';
+
+export function generateEventHash(event: ProductEvent) {
+    const payload = {
+        productLotId: event.productLotId,
+        productLot: event.productLotJson,
+        product: event.productJson,
+        actor: event.actorJson,
+        sourceLocation: event.sourceLocationJson,
+        destinationLocation: event.destinationLocationJson,
+        supplyChainActivity: event.supplyChainActivity,
+        timestamp: event.timestamp,
+    };
+
+    const stringPayload = JSON.stringify(payload);
+    const dataHash = ethers.keccak256(
+        ethers.toUtf8Bytes(stringPayload)
+    );
+
+    return {
+        payload,
+        stringPayload,
+        dataHash,
+    };
+}
 
 export function getBrowserProvider(): BrowserProvider {
     if (!window.ethereum) {

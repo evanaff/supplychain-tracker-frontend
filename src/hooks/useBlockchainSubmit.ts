@@ -4,6 +4,7 @@ import { getSigner, getChainId } from '@/lib/ethers';
 import config from '@/config';
 import { SMART_CONTRACT_ABI } from '@/config/abi';
 import { fetchWithAuth } from '@/lib/fetch';
+import type { ProductEvent } from '@/types';
 
 export type BlockchainSubmitStatus =
     | 'idle'
@@ -14,13 +15,12 @@ export type BlockchainSubmitStatus =
     | 'success'
     | 'error';
 
-
 export function useBlockchainSubmit() {
     const [status, setStatus] = useState<BlockchainSubmitStatus>('idle');
     const [error, setError] = useState<string | null>(null);
 
     const submit = useCallback(
-        async (productEventId: string, productLotId: string) => {
+        async (event: ProductEvent, productLotId: string, dataHash: string) => {
             setStatus('fetching-hash');
             setError(null);
 
@@ -30,20 +30,6 @@ export function useBlockchainSubmit() {
                 if (chainId !== config.chain.id) {
                     throw new Error(`Please connect your wallet to the correct network (Chain ID: ${config.chain.id}).`);
                 }
-
-                // Get Data Hash
-                const hashResponse = await fetchWithAuth(
-                    `${config.api.baseUrl}/api/product-events/${productEventId}/hash`,
-                );
-
-                if (!hashResponse.ok) {
-                    const errorResult = await hashResponse.json();
-                    throw new Error(errorResult.message ?? 'Failed to get product event hash');
-                }
-
-                const hashResult = await hashResponse.json();
-
-                const { dataHash } = hashResult.data;
 
                 const signer = await getSigner();
 
@@ -56,7 +42,7 @@ export function useBlockchainSubmit() {
                 );
 
                 const tx = await supplyChainTracker.addProductEvent(
-                    productEventId,
+                    event.id,
                     productLotId,
                     dataHash,
                 );
@@ -70,7 +56,7 @@ export function useBlockchainSubmit() {
                 // Save Transaction Hash Off-Chain
                 setStatus('saving-tx');
                 const saveResponse = await fetchWithAuth(
-                    `${config.api.baseUrl}/api/product-events/${productEventId}/save-txhash`,
+                    `${config.api.baseUrl}/api/product-events/${event.id}/save-txhash`,
                     {
                         method: 'POST',
                         headers: {
